@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="description" content="" />
     <meta name="author" content="" />
-    <link rel="icon" type="image/ico" href="{{ asset('storage/img/favicon.ico') }}">
+    <link rel="icon" type="image/ico" href="{{ asset('images/favicon.ico') }}">
     <title>@yield('title')</title>
     @livewireStyles
     @include('link')

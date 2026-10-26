@@ -11,7 +11,7 @@
         <div class="d-flex align-items-center justify-content-center vh-100">
             <div class="form-group text-center">
                 <div class="mb-3">
-                    <img @style('width: 50%') src="{{ asset('storage/img/under_construction.svg') }}" alt="Under Construction">
+                    <img @style('width: 50%') src="{{ asset('img/under_construction.svg') }}" alt="Under Construction">
                 </div>
                 <h1 class="h3 mb-5">The page you're looking for is under construction.</h1>
                 <a href="/" class="btn btn-primary px-4" >Return</a>

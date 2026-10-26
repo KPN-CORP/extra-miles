@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/ico" href="{{ asset('storage/img/favicon.ico') }}" />
+    <link rel="icon" type="image/ico" href="{{ asset('images/favicon.ico') }}" />
     <title>Performance Management</title>
     <!-- Fonts and icons -->
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
@@ -29,7 +29,7 @@
             <div class="flex items-center lg:justify-between justify-center w-full p-0 pl-6 mx-auto flex-wrap-inherit">
                     <span class="text-sm overflow-hidden lg-max:max-h-0 basis-full flex lg:basis-auto whitespace-nowrap font-bold text-slate-700" > Performance Management </span>
                     <div class="py-2.375 mr-4 items-center flex">
-                        <img src="{{ asset('storage/img/logos/logokpn.png') }}" alt="" class="h-6">
+                        <img src="{{ asset('img/logos/logokpn.png') }}" alt="" class="h-6">
                     </div>
             </div>
             
@@ -71,7 +71,7 @@
               </div>
               <div class="w-full max-w-full px-3 lg:flex-0 shrink-0 md:w-6/12">
                 <div class="absolute top-0 hidden w-3/5 h-full -mr-32 overflow-hidden -skew-x-10 -right-40 rounded-bl-xl md:block">
-                  <div class="absolute inset-x-0 top-0 z-0 h-full -ml-16 bg-cover skew-x-10" style="background-image: url({{ asset('storage/img/curved-images/curved14.jpg') }})"></div>
+                  <div class="absolute inset-x-0 top-0 z-0 h-full -ml-16 bg-cover skew-x-10" style="background-image: url({{ asset('img/curved-images/curved14.jpg') }})"></div>
                 </div>
               </div>
             </div>

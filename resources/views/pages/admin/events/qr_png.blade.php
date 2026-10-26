@@ -85,7 +85,7 @@
             height: 400,
             type: "canvas",
             data: "{{ $url }}", // Gantilah dengan URL Anda jika menggunakan Laravel
-            image: "{{ asset('storage/img/logo-sm_ori.png') }}", // Ganti sesuai path gambar Anda
+            image: "{{ asset('images/logo-sm_ori.png') }}", // Ganti sesuai path gambar Anda
             dotsOptions: {
                 color: "#000",
                 type: "rounded"
