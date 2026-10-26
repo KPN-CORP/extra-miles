@@ -3,10 +3,11 @@ import { useAuth } from "../context/AuthContext";
 import { PulseLoader } from "react-spinners";
 import { showAlert } from "../Helper/alertHelper";
 import axios from "axios";
+import { API_URL } from "../Context/ApiContext";
 
 export default () => {
 
-  const apiUrl = import.meta.env.VITE_API_URL;
+  const apiUrl = API_URL;
   const { token } = useAuth();  
   const [datas, setData] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -29,8 +29,8 @@ deployment:
     # $DEPLOYPATH/storage/app/public dan diakses lewat /storage/...
     # `php artisan storage:link` membuat link di $DEPLOYPATH/public, bukan di
     # document root, jadi tanpa link ini semua gambar upload 404 (blank).
-    # Dilewati kalau storage sudah ada (link valid atau folder asli).
-    - test -e $PUBHTML/storage || ln -sfn $DEPLOYPATH/storage/app/public $PUBHTML/storage
+    # Folder asli tidak disentuh (bisa berisi file lama) -- pindahkan manual.
+    - if [ -L $PUBHTML/storage ] || [ ! -e $PUBHTML/storage ]; then ln -sfn $DEPLOYPATH/storage/app/public $PUBHTML/storage; else echo "WARNING: $PUBHTML/storage is a real folder, not a link -- uploaded images will 404"; fi
 
     # Rebuild Laravel caches. optimize:clear membuang cache lama, lalu
     # optimize membangun ulang cache config/route/view/event.
