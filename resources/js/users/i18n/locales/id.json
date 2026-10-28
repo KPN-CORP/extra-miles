@@ -66,7 +66,8 @@
   "home": {
     "newsUpdate": "Berita Terbaru!",
     "quickAccess": "Akses Cepat",
-    "bannerAlt": "Extra Mile 2.0 - Exceeding Limits, Building Loyalty"
+    "bannerAlt": "Extra Mile 2.0 - Exceeding Limits, Building Loyalty",
+    "bannerSlide": "Banner {{index}} dari {{count}}"
   },
   "menu": {
     "upcomingEvents": "Event\nMendatang",

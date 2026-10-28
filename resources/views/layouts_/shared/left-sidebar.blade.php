@@ -155,6 +155,15 @@
                 </li>
                 @endcan
 
+                @can('viewmenubanner')
+                <li class="side-nav-item">
+                    <a href="{{ url('/admin/banners') }}" class="side-nav-link">
+                        <i class="ri-image-2-line"></i>
+                        <span> {{ __('Banner') }} </span>
+                    </a>
+                </li>
+                @endcan
+
                 @can('viewmenuform')
                 <li class="side-nav-item">
                     <a href="{{ url('/admin/formbuilder') }}" class="side-nav-link">

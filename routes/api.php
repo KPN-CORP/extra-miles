@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\EmployeeApiController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\LiveContentController;
@@ -50,6 +51,7 @@ Route::middleware('auth.token')->group(function () {
     Route::delete('/news/{id}/like', [NewsController::class, 'unlike']);
     Route::get('/social', [SocialController::class, 'index']);
     Route::get('/quotes', [QuotesController::class, 'getQuotes']);
+    Route::get('/banners', [BannerController::class, 'index']);
     Route::get('/live-content', [LiveContentController::class, 'getLiveContent']);
 
     // Wellness

@@ -28,7 +28,7 @@
     "src": "public/images/bg-auth.jpg"
   },
   "resources/css/app.css": {
-    "file": "assets/app-3x7P4HGa.css",
+    "file": "assets/app-C23NRS26.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -85,7 +85,7 @@
     "isEntry": true
   },
   "resources/js/users/main.jsx": {
-    "file": "assets/main-DT9aY6EB.js",
+    "file": "assets/main-BKQvjORv.js",
     "name": "main",
     "src": "resources/js/users/main.jsx",
     "isEntry": true,
@@ -93,7 +93,7 @@
       "_cloneDeep-D-Ve57l3.js"
     ],
     "css": [
-      "assets/main-BGbG1buf.css"
+      "assets/main-plMd9-S0.css"
     ],
     "assets": [
       "assets/remixicon-BVJ9S1ev.eot",

@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\DevLoginController;
 use App\Http\Controllers\Auth\DevMobileLoginController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\BannerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventParticipantController;
@@ -149,6 +150,16 @@ Route::prefix('admin')->group(function () {
             Route::post('/quotes/store', [QuotesController::class, 'store'])->name('quotes.store');
             Route::put('/quotes/{id}', [QuotesController::class, 'update'])->name('quotes.update');
             Route::delete('/quotes/{id}/delete', [QuotesController::class, 'destroy'])->name('quotes.destroy');
+        });
+
+        Route::middleware(['permission:viewmenubanner'])->group(function () {
+            // Banner -- home carousel of the employee app
+            Route::get('/banners', [BannerController::class, 'index'])->name('admin.banners.index');
+            Route::post('/banners', [BannerController::class, 'store'])->name('banners.store');
+            Route::post('/banners/reorder', [BannerController::class, 'reorder'])->name('banners.reorder');
+            Route::put('/banners/{encryptedId}', [BannerController::class, 'update'])->name('banners.update');
+            Route::post('/banners/{encryptedId}/toggle', [BannerController::class, 'toggle'])->name('banners.toggle');
+            Route::delete('/banners/{encryptedId}', [BannerController::class, 'destroy'])->name('banners.destroy');
         });
 
         Route::middleware(['permission:viewmenuform'])->group(function () {

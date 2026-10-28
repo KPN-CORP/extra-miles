@@ -1,21 +1,8 @@
 import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import LanguageToggle from '../Layout/LanguageToggle';
+import BannerCarousel from './BannerCarousel';
 import { useAuth } from '../Context/AuthContext';
-
-/**
- * Banner kampanye dari tim Corcom.
- *
- * Berkasnya ada di `public/img/`, yang disalin apa adanya oleh `.cpanel.yml`
- * ke docroot -- jadi path root-relative, bukan lewat VITE_API_URL/storage
- * seperti gambar yang diunggah admin.
- *
- * Ukuran aslinya 1920x1080 (16:9). `aspect-[16/9]` memakai rasio yang sama
- * persis, sehingga `object-cover` tidak memotong apa pun sekaligus memesan
- * ruangnya lebih dulu agar layout tidak melompat saat gambar selesai dimuat.
- */
-const BANNER_SRC = '/img/banner-extra-mile-2.jpg';
 
 /**
  * Potongan diagonal pita sapaan.
@@ -29,7 +16,9 @@ const BANNER_SRC = '/img/banner-extra-mile-2.jpg';
  * bocor di sisi kanan karena pembulatan sub-piksel.
  *
  * Angkanya diukur langsung pada artwork banner, bukan dihitung -- jadi kalau
- * banner-nya diganti, keduanya perlu dilihat ulang.
+ * banner-nya diganti, keduanya perlu dilihat ulang. Banner unggahan admin
+ * (BannerCarousel) memakai potongan yang sama; halaman admin Banner meminta
+ * sudut kiri-bawah gambar dibiarkan kosong karena alasan ini.
  */
 const BAND_STYLE = {
     marginTop: "-70px",
@@ -50,7 +39,6 @@ const initialsOf = (name) => {
 
 export default function HomeHero() {
     const { user } = useAuth();
-    const { t } = useTranslation();
 
     // Banner gagal dimuat tidak boleh menyisakan ikon "gambar rusak"; pita
     // sapaan di bawahnya sudah cukup berdiri sendiri.
@@ -62,20 +50,11 @@ export default function HomeHero() {
             <div className="pt-safe" />
 
             {!bannerFailed && (
-                <div className="relative">
-                    <img
-                        src={BANNER_SRC}
-                        alt={t('home.bannerAlt')}
-                        className="block w-full aspect-[16/9] object-cover object-center"
-                        loading="eager"
-                        fetchPriority="high"
-                        onError={() => setBannerFailed(true)}
-                    />
-
+                <BannerCarousel onUnavailable={() => setBannerFailed(true)}>
                     {/* Pemilih bahasa duduk di atas banner, di sudut yang kosong.
                         Di pita merah tempatnya sudah diambil nama karyawan. */}
-                    <LanguageToggle variant="onBanner" className="absolute left-4 top-3.5" />
-                </div>
+                    <LanguageToggle variant="onBanner" className="absolute left-4 top-3.5 z-10" />
+                </BannerCarousel>
             )}
 
             {/* Pita sapaan. Tanpa banner (gambar gagal dimuat) tidak ada yang bisa
