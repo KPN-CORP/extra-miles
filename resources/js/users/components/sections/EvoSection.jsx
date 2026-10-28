@@ -8,7 +8,7 @@ export default function EvoBanner() {
   const navigate = useNavigate();  
 
   return (
-    <div className="flex items-center justify-between bg-white rounded-xl px-3 py-2 shadow w-full">
+    <div className="hidden md:flex items-center justify-between bg-white rounded-xl px-3 py-2 shadow w-full">
       <div className="flex flex-col text-left mr-4">
         <span className="text-sm font-semibold text-gray-900">
           Ready to Evolve?
