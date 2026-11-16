@@ -101,6 +101,16 @@ export function wellnessError(err, fallbackKey = 'alerts.genericRetry') {
 
 export function seatLabel(schedule) {
     if (!schedule) return '';
+
+    // Sudah menunggu keputusan admin: jumlah kursi tidak relevan dan justru
+    // menyesatkan -- kursi bisa saja masih tersisa, tapi pendaftaran ini tidak
+    // dinaikkan otomatis, jadi "sisa 8 dari 10 kursi" terbaca seperti kesalahan
+    // sistem. Berlaku untuk SEMUA pendaftar daftar tunggu, bukan hanya yang
+    // di-blacklist: backend menyamarkan blacklist menjadi `waiting_list`
+    // (employeeFacingStatus), jadi membedakan keduanya di sini akan membocorkan
+    // hal yang sengaja disembunyikan.
+    if (schedule.my_status === 'waiting_list') return translate('wellness.seats.adminDecides');
+
     if (schedule.quota === null || schedule.quota === undefined) return translate('wellness.seats.unlimited');
     if (schedule.is_full) return translate('wellness.seats.full');
 
@@ -108,4 +118,13 @@ export function seatLabel(schedule) {
         remaining: schedule.remaining_seats,
         quota: schedule.quota,
     });
+}
+
+/**
+ * Ikon untuk baris seatLabel(). Ikon kelompok hanya cocok untuk jumlah kursi;
+ * saat barisnya berbicara soal keputusan admin, ikonnya ikut berganti --
+ * ikon yang sama dipakai sisi admin untuk metode Selection.
+ */
+export function seatIcon(schedule) {
+    return schedule?.my_status === 'waiting_list' ? 'ri-user-star-line' : 'ri-group-line';
 }

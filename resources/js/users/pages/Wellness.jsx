@@ -11,7 +11,7 @@ import { useApiUrl } from '../components/Context/ApiContext';
 import { useAuth } from '../components/Context/AuthContext';
 import { showAlert } from '../components/Helper/alertHelper';
 import CardLoader from '../components/Loader/CardLoader';
-import { formatSession, seatLabel } from '../components/Helper/wellnessHelper';
+import { formatSession, seatIcon, seatLabel } from '../components/Helper/wellnessHelper';
 import {
     ACTIVITIES_KEY,
     activityKey,
@@ -236,7 +236,7 @@ export default function Wellness() {
                                                 </span>
                                             )}
                                             <span className="clamp-1">
-                                                <i className="ri-group-line me-1" aria-hidden="true" />
+                                                <i className={`${seatIcon(session)} me-1`} aria-hidden="true" />
                                                 {seatLabel(session)}
                                             </span>
                                         </span>

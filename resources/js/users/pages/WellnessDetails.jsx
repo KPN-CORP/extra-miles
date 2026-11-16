@@ -10,7 +10,7 @@ import { useApiUrl } from '../components/Context/ApiContext';
 import { useAuth } from '../components/Context/AuthContext';
 import { showAlert } from '../components/Helper/alertHelper';
 import CardLoader from '../components/Loader/CardLoader';
-import { formatDateTime, formatSession, seatLabel, wellnessError } from '../components/Helper/wellnessHelper';
+import { formatDateTime, formatSession, seatIcon, seatLabel, wellnessError } from '../components/Helper/wellnessHelper';
 import { ActionButton, ActionRow, CardNote, DateBadge, MetaLine, StatusPill } from '../components/Cards/WellnessSession';
 import { getImageUrl } from '../components/Helper/imagePath';
 import AppShell from '../components/Layout/AppShell';
@@ -278,7 +278,7 @@ export default function WellnessDetails() {
                                         {schedule.location && (
                                             <MetaLine icon="ri-map-pin-line" truncate>{schedule.location}</MetaLine>
                                         )}
-                                        <MetaLine icon="ri-group-line">{seatLabel(schedule)}</MetaLine>
+                                        <MetaLine icon={seatIcon(schedule)}>{seatLabel(schedule)}</MetaLine>
                                     </div>
                                 </div>
 

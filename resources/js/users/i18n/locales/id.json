@@ -256,7 +256,7 @@
     "scanToCheckIn": "Pindai QR untuk check-in",
     "noRegistrations": "Anda belum memiliki pendaftaran wellness.",
     "browseActivities": "Lihat aktivitas",
-    "waitlistNote": "Anda berada di daftar tunggu. Jika ada kursi yang kosong, kami akan menaikkan posisi Anda secara otomatis dan admin akan meninjau pendaftaran Anda.",
+    "waitlistNote": "Anda berada di daftar tunggu. Admin meninjau pendaftaran dan menentukan siapa yang mendapat kursi, jadi kursi yang kosong tidak diberikan secara otomatis.",
     "loadFailed": "Kami tidak dapat memuat aktivitas wellness. Silakan coba lagi.",
     "loadRegistrationsFailed": "Kami tidak dapat memuat pendaftaran Anda. Silakan coba lagi.",
     "notAvailable": "Tidak Tersedia",
@@ -264,7 +264,14 @@
     "seats": {
       "unlimited": "Kursi tidak terbatas",
       "full": "Penuh - hanya daftar tunggu",
-      "remaining": "Sisa {{remaining}} dari {{quota}} kursi"
+      "remaining": "Sisa {{remaining}} dari {{quota}} kursi",
+      "adminDecides": "Kursi ditentukan admin"
+    },
+    "registerDone": {
+      "confirmed": "Kursi Anda sudah terkonfirmasi. Sampai jumpa di sesi ini!",
+      "awaiting_confirmation": "Anda mendapat kursi. Konfirmasi sebelum batas waktu agar kursinya tidak hilang.",
+      "registered": "Sesi ini penuh, jadi Anda masuk antrean. Kami akan menawarkan kursi secara otomatis bila ada yang kosong.",
+      "waiting_list": "Anda masuk daftar tunggu. Admin akan mengonfirmasi peserta."
     },
     "registerConfirm": {
       "title": "Daftar untuk sesi ini?",

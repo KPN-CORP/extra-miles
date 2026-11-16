@@ -77,6 +77,15 @@ class WellnessActivityRegistration extends Model
      * where the employee stands they are waiting, which is exactly true -- the
      * registration holds no seat and is not being promoted. Everything else is
      * shown as it is.
+     *
+     * Always `WaitingList`, whatever the activity's method. Under FIFO this
+     * used to show as `Registered`, which reads as "in line, you will be seated
+     * when a seat frees up" -- and that is the one thing that will not happen:
+     * promoteQueue() skips a blacklisted registration, so only an admin can
+     * seat them. `WaitingList` says exactly that, and it is also what the
+     * seat-count line keys off (see seatLabel() in wellnessHelper): the numbers
+     * are dropped for anyone waiting, so a free seat sitting next to a waiting
+     * registration no longer looks like a bug.
      */
     public function employeeFacingStatus(): WellnessRegistrationStatus
     {
@@ -84,8 +93,7 @@ class WellnessActivityRegistration extends Model
             return $this->status;
         }
 
-        return $this->schedule?->activity?->registration_method?->queueStatus()
-            ?? WellnessRegistrationStatus::Registered;
+        return WellnessRegistrationStatus::WaitingList;
     }
 
     public function schedule()

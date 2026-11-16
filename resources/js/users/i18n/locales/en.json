@@ -256,7 +256,7 @@
     "scanToCheckIn": "Scan QR to check in",
     "noRegistrations": "You have no wellness registrations yet.",
     "browseActivities": "Browse activities",
-    "waitlistNote": "You are on the waitlist. If a seat frees up we will move you up automatically, and the admin will review your registration.",
+    "waitlistNote": "You are on the waiting list. An admin reviews the registrations and confirms who gets a seat, so a free seat is not given out automatically.",
     "loadFailed": "We could not load the wellness activities. Please try again.",
     "loadRegistrationsFailed": "We could not load your registrations. Please try again.",
     "notAvailable": "Not Available",
@@ -264,7 +264,14 @@
     "seats": {
       "unlimited": "Unlimited seats",
       "full": "Full - waitlist only",
-      "remaining": "{{remaining}} of {{quota}} seats left"
+      "remaining": "{{remaining}} of {{quota}} seats left",
+      "adminDecides": "An admin decides the seats"
+    },
+    "registerDone": {
+      "confirmed": "Your seat is confirmed. See you there!",
+      "awaiting_confirmation": "You have a seat. Confirm it before the deadline to keep it.",
+      "registered": "This session is full, so you are in the queue. We will offer you a seat automatically if one frees up.",
+      "waiting_list": "You are on the waiting list. An admin will confirm the participants."
     },
     "registerConfirm": {
       "title": "Register for this session?",
