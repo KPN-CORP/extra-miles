@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\social;
+use App\Models\Social;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,9 +13,9 @@ class SocialController extends Controller
         $parentLink = 'Dashboard';
         $link = 'Social Media';
 
-        $listSocial = social::whereNull('deleted_at')->get();
+        $listSocial = Social::whereNull('deleted_at')->get();
 
-        $socialArchive = social::onlyTrashed()
+        $socialArchive = Social::onlyTrashed()
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -35,7 +35,7 @@ class SocialController extends Controller
             'link' => 'required|string',
         ]);
 
-        social::create([
+        Social::create([
             'category' => $request->category,
             'businessUnit' => $request->businessunit,
             'link' => $request->link,
@@ -54,7 +54,7 @@ class SocialController extends Controller
             'link' => 'required|string',
         ]);
 
-        $social = social::findOrFail($id);
+        $social = Social::findOrFail($id);
         $social->update([
             'category' => $request->category,
             'businessUnit' => $request->businessunit,
@@ -66,7 +66,7 @@ class SocialController extends Controller
 
     public function destroy($id)
     {
-        $quote = social::findOrFail($id);
+        $quote = Social::findOrFail($id);
         $quote->delete();
 
         return redirect()->back()->with('success', __('Social archived successfully.'));
