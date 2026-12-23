@@ -1,8 +1,10 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { useApiUrl } from '../components/context/ApiContext';
-import { useAuth } from '../components/context/AuthContext';
+import { useApiUrl } from '../components/Context/ApiContext';
+import { useAuth } from '../components/Context/AuthContext';
+import AppHeader from '../components/Layout/AppHeader';
 import { getImageUrl } from '../components/Helper/imagePath';
 import NewsLoader from '../components/Loader/NewsLoader';
 import { motion } from "motion/react";
@@ -10,6 +12,7 @@ import parse from "html-react-parser";
 import NewsInteraction from '../components/Helper/NewsInteraction';
 import YouTubePlayer from '../components/Helper/youtubeHelper';
 import { useNavigationDirection } from "../components/Context/NavigationProvider";
+import AppShell from '../components/Layout/AppShell';
 
 export default function NewsDetails({ onLike }) {
   const { id } = useParams();
@@ -18,6 +21,7 @@ export default function NewsDetails({ onLike }) {
   const navigate = useNavigate();
   const [skipExit, setSkipExit] = useState(false);
   const { direction } = useNavigationDirection();
+  const { t, i18n } = useTranslation();
   
   const pageVariants = {
     initial: { opacity: 0, x: "100%" },     // Masuk dari kanan
@@ -67,7 +71,7 @@ export default function NewsDetails({ onLike }) {
 
   
   if (loading) return (
-    <div className="w-full h-screen relative bg-gradient-to-br from-stone-50 to-orange-200 overflow-auto min-h-screen">
+    <AppShell nav>
       <motion.div
         variants={pageVariants}
         initial="initial"
@@ -77,25 +81,25 @@ export default function NewsDetails({ onLike }) {
       >
         <NewsLoader />
       </motion.div>
-    </div>
+    </AppShell>
   ) 
 
   if (!news) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-gradient-to-br from-stone-50 to-orange-200 p-5">
-        <p className="text-red-700 text-xl font-semibold mb-4">News not found.</p>
+      <div className="flex flex-col items-center justify-center app-surface app-bg p-5">
+        <p className="text-red-700 text-xl font-semibold mb-4">{t('news.notFound')}</p>
         <button
           onClick={() => navigate('/')}
           className="px-4 py-2 bg-red-700 text-white rounded hover:bg-red-800"
         >
-          Go Back Home
+          {t('common.goBackHome')}
         </button>
       </div>
     );
   }
 
   const newsDate = new Date(news.publish_date);
-  const day = newsDate.toLocaleDateString("id-ID", {
+  const day = newsDate.toLocaleDateString(i18n.resolvedLanguage === "id" ? "id-ID" : "en-US", {
     weekday: "long",
     day: "2-digit",
     month: "long",
@@ -123,21 +127,10 @@ export default function NewsDetails({ onLike }) {
 
 
   return (
-    <div className="w-full h-screen relative bg-gradient-to-br from-stone-50 to-orange-200 overflow-auto min-h-screen p-5">
-    {/* Header Section */}
-    <div className="flex items-center justify-between mb-5">
-        <div className="flex-1">
-            <button
-                onClick={() => window.history.back()}
-                className="text-red-700 text-xl font-bold flex items-start gap-1 pr-4"
-            >
-                <i className="ri-arrow-left-line"></i>
-            </button>
-        </div>
-        <div className="flex-2 text-center text-red-700 text-lg font-bold">News</div>
-        <div className="flex-1" /> {/* Spacer to balance layout */}
-    </div>
+    <AppShell nav>
+    <AppHeader title={t('news.title')} backTo="/news" />
     <motion.div
+        className="px-5 pt-4"
         variants={pageVariants2}
         initial="initial"
         animate="animate"
@@ -160,22 +153,24 @@ export default function NewsDetails({ onLike }) {
             ))}
         </div>
     </div>
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-3">
+    <div className="grid grid-cols-1 gap-6 mb-3 rail:grid-cols-[320px_minmax(0,1fr)] rail:items-start">
         <img
             src={getImageUrl(apiUrl, news.image)}
             alt={news.title}
             className="w-full aspect-[16/9] object-fill rounded"
         />
+        <div className="flex flex-col gap-6">
         {news.link && (
           <YouTubePlayer videoId={news.link} />
         )}
         <div onClick={handleDoubleTap} onTouchStart={handleDoubleTap} className="prose prose-sm leading-relaxed text-stone-800 max-w-none [&>p]:mb-4 [&>h1]:mb-8 [&>h2]:mb-6 [&>h3]:mb-4 [&>h4]:mb-4 [&>h1]:font-semibold [&>h2]:font-semibold [&>h3]:font-semibold [&>h4]:font-semibold [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-4 [&>li]:mb-1 pl-2 pr-1">
           {parse(news.content)}
         </div>
+        </div>
     </div>
     <div className="w-full inline-flex flex-col justify-center items-center gap-3 mb-2">
-        <div className="justify-start text-red-700 text-sm font-bold font-['Montserrat'] leading-none">
-          <p>Show your love if you liked this!</p>
+        <div className="justify-start text-red-700 text-sm font-bold leading-none">
+          <p>{t('news.showLove')}</p>
         </div>
         <NewsInteraction
           newsIdEncrypted={news?.encrypted_id} // yang dikirim dari backend, misalnya via Crypt
@@ -186,6 +181,6 @@ export default function NewsDetails({ onLike }) {
         />
     </div>
     </motion.div>
-    </div>
+    </AppShell>
   );
 }

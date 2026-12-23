@@ -1,11 +1,14 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useApiUrl } from '../components/context/ApiContext';
+import { useApiUrl } from '../components/Context/ApiContext';
 import EventForm from '../components/Forms/EventForm';
-import { useAuth } from '../components/context/AuthContext';
+import { useAuth } from '../components/Context/AuthContext';
 import { showAlert } from '../components/Helper/alertHelper';
+import AppHeader from '../components/Layout/AppHeader';
+import AppShell from '../components/Layout/AppShell';
 import { getImageUrl } from '../components/Helper/imagePath';
 import EventLoader from '../components/Loader/EventLoader';
 
@@ -18,6 +21,7 @@ export default function EventDetails() {
   const navigate = useNavigate();
   const { token, user } = useAuth();
   const [hasRegistered, setHasRegistered] = useState(false);
+  const { t, i18n } = useTranslation();
   
   useEffect(() => {
     const checkRegistrationAndFetchEvent = async () => {
@@ -34,8 +38,8 @@ export default function EventDetails() {
         if (registrationRes.data.registered) {
           showAlert({
             icon: 'warning',
-            title: 'Already Registered',
-            text: 'You are already registered for this event.',
+            title: t('event.alreadyRegistered'),
+            text: t('event.alreadyRegisteredText'),
             timer: 2000,
             showConfirmButton: false,
           }).then(() => {
@@ -73,49 +77,39 @@ export default function EventDetails() {
   if (!event) {
     // No event found after loading
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-gradient-to-br from-stone-50 to-orange-200 p-5">
-        <p className="text-red-700 text-xl font-semibold mb-4">Event not found.</p>
+      <div className="flex flex-col items-center justify-center app-surface app-bg p-5">
+        <p className="text-red-700 text-xl font-semibold mb-4">{t('event.notFound')}</p>
         <button
           onClick={() => navigate('/')}
           className="px-4 py-2 bg-red-700 text-white rounded hover:bg-red-800"
         >
-          Go Back Home
+          {t('common.goBackHome')}
         </button>
       </div>
     );
   }    
 
   const date = new Date(event.start_date);
-  const month = date.toLocaleString('en-US', { month: 'short' });
+  const month = date.toLocaleString(i18n.resolvedLanguage === 'id' ? 'id-ID' : 'en-US', { month: 'short' });
   const day = date.getDate();
   const year = date.getFullYear();
   const formattedDate = `${day} ${month} ${year}`;  
   const startTime = event.time_start.replace(/:/g, ':').slice(0, 5);
-  const endTime = event.time_end ? event.time_end.replace(/:/g, ':').slice(0, 5) : 'end';
+  const endTime = event.time_end ? event.time_end.replace(/:/g, ':').slice(0, 5) : t('date.end');
 
   return (
-    <div className="w-full h-screen relative bg-gradient-to-br from-stone-50 to-orange-200 overflow-auto min-h-screen p-5">
-        {/* Header Section */}
-        <div className="flex items-center justify-between mb-4">
-            <div className="flex-1">
-                <button
-                    onClick={() => window.history.back()}
-                    className="text-red-700 text-xl font-bold flex items-center gap-1 ps-1 p-3"
-                >
-                    <i className="ri-arrow-left-line"></i>
-                </button>
-            </div>
-            <div className="flex-2 text-center text-red-700 text-lg font-bold">Registration Form</div>
-            <div className="flex-1" /> {/* Spacer to balance layout */}
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <AppShell>
+      <AppHeader title={t('event.registrationForm')} backTo="/event" />
+      <div className="px-5 pt-4">
+        <div className="grid grid-cols-1 gap-5 rail:grid-cols-[320px_minmax(0,1fr)] rail:items-start">
             {event.image && <img className="w-full object-cover rounded-lg" src={getImageUrl(apiUrl, event.image)} />}
 
             {/* <img className="w-full object-cover rounded-lg" src={getImageUrl(apiUrl, event.image)} /> */}
-            <div className='grid grid-cols-1 md:grid-cols-3 gap-2'>
+            <div className="flex flex-col gap-5">
+            <div className='flex flex-col gap-2'>
                 <div className="self-stretch justify-start text-red-700 text-lg font-semibold">{event.title}</div>
                 <div className="flex gap-2">
-                {(Array.isArray(event.businessUnit) ? event.businessUnit : ['All BU']).map((index, i) => (
+                {(Array.isArray(event.businessUnit) ? event.businessUnit : [t('event.allBu')]).map((index, i) => (
                     <div key={i} data-color="light" data-size="H6" data-type="normal" className="bg-white/0">
                         <div className="px-2 py-1 bg-zinc-300 rounded inline-flex justify-start items-center overflow-hidden">
                             <div className="text-center justify-start text-stone-600 text-xs font-medium leading-3">{index}</div>
@@ -146,19 +140,19 @@ export default function EventDetails() {
               <div className="flex flex-col gap-3 text-stone-700">
                 {/* Name */}
                 <div className="grid grid-cols-5 gap-2 items-center">
-                  <p className="font-semibold col-span-1">Name</p>
+                  <p className="font-semibold col-span-1">{t('common.name')}</p>
                   <p className="col-span-4">{user?.fullname || '-'}</p>
                 </div>
 
                 {/* ID */}
                 <div className="grid grid-cols-5 gap-2 items-center">
-                  <p className="font-semibold col-span-1">ID</p>
+                  <p className="font-semibold col-span-1">{t('common.id')}</p>
                   <p className="col-span-4">{user?.employee_id || '-'}</p>
                 </div>
 
                 {/* Email */}
                 <div className="grid grid-cols-5 gap-2 items-center">
-                  <p className="font-semibold col-span-1">Email</p>
+                  <p className="font-semibold col-span-1">{t('common.email')}</p>
                   <p className="col-span-4">{user?.email || '-'}</p>
                 </div>
               </div>
@@ -167,7 +161,9 @@ export default function EventDetails() {
               {/* Form */}
               <EventForm />
             </div>
+            </div>
         </div>
-    </div>
+      </div>
+    </AppShell>
   );
 }

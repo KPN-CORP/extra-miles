@@ -1,17 +1,22 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
+import LanguageToggle from "../components/Layout/LanguageToggle";
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 
 import 'react-calendar/dist/Calendar.css';
 import '../../../css/calendar-custom.css';
-import { useApiUrl } from "../components/context/ApiContext";
+import AppShell from "../components/Layout/AppShell";
+import AppHeader from "../components/Layout/AppHeader";
+import { useApiUrl } from "../components/Context/ApiContext";
 import { showAlert } from "../components/Helper/alertHelper";
-import { useAuth } from "../components/context/AuthContext";
+import { useAuth } from "../components/Context/AuthContext";
 import { dateTimeHelper } from "../components/Helper/dateTimeHelper";
 import { getImageUrl } from "../components/Helper/imagePath";
 import SurveyLoader from "../components/Loader/SurveyLoader";
 import { motion } from "motion/react";
+import { zoomFrom } from '../components/Helper/zoomTransition';
 
 const pageVariants = {
     initial: { opacity: 0, x: 0 },     // Masuk dari kanan
@@ -31,7 +36,9 @@ export default function Survey() {
     const location = useLocation();
     const bounds = location.state?.bounds;
 
-    const [initialStyle, setInitialStyle] = useState(null);
+    // Diturunkan saat render, bukan state: tanpa bounds nilainya identitas,
+    // jadi halaman tetap tampil (hanya tanpa animasi zoom dari tile).
+    const initialStyle = zoomFrom(bounds);
   
     const [datas, setData] = useState([]);
     const [dataEventParticipant, setDataEventParticipant] = useState([]);
@@ -40,6 +47,7 @@ export default function Survey() {
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [selectedBU, setSelectedBU] = useState("All BU");
     const { token } = useAuth();
+    const { t } = useTranslation();
     
     const mergedData = [
         ...new Map([
@@ -126,8 +134,8 @@ export default function Survey() {
                 } else {
                     showAlert({
                         icon: 'warning',
-                        title: 'Connection Ended',
-                        text: 'Unable to connect to the server. Please try again later.',
+                        title: t('alerts.connectionEnded'),
+                        text: t('alerts.connectionEndedText'),
                         timer: 2500,
                         showConfirmButton: false,
                     });
@@ -142,41 +150,30 @@ export default function Survey() {
             fetchData();
         }
 
-        if (bounds) {
-            const scaleX = bounds.width / window.innerWidth;
-            const scaleY = bounds.height / window.innerHeight;
-            const offsetX = bounds.left + bounds.width / 2 - window.innerWidth / 2;
-            const offsetY = bounds.top + bounds.height / 2 - window.innerHeight / 2;
-      
-            setInitialStyle({
-              scaleX,
-              scaleY,
-              offsetX,
-              offsetY,
-              borderRadius: 16,
-            });
-          }
     }, [token, bounds]);
     
-    if (!initialStyle) return null; 
 
     if (!datas) {
         // No event found after loading
         return (
-          <div className="flex flex-col items-center justify-center h-screen bg-gradient-to-br from-stone-50 to-orange-200 p-5">
-            <p className="text-red-700 text-xl font-semibold mb-4">Survey/Vote not found.</p>
+          <div className="flex flex-col items-center justify-center app-surface app-bg p-5">
+            <p className="text-red-700 text-xl font-semibold mb-4">{t('survey.notFound')}</p>
             <button
               onClick={() => navigate('/')}
               className="px-4 py-2 bg-red-700 text-white rounded hover:bg-red-800"
             >
-              Go Back Home
+              {t('common.goBackHome')}
             </button>
           </div>
         );
     }  
   
     return (
-        <div className="w-full min-h-screen flex flex-col bg-gradient-to-br from-stone-50 to-orange-200">
+        <AppShell nav>
+        <AppHeader
+            title={t('survey.yourVoiceMatters')}
+            trailing={<LanguageToggle />}
+        />
         <motion.div
         initial={{
             opacity: 0,
@@ -203,7 +200,7 @@ export default function Survey() {
             borderRadius: initialStyle.borderRadius,
           }}
           transition={{ duration: 0.5, type: "tween", ease: "easeInOut" }}
-          className="w-full min-h-screen flex flex-col bg-gradient-to-br from-stone-50 to-orange-200 overflow-auto"
+          className="w-full flex flex-col"
         >
         {
             <>
@@ -213,30 +210,20 @@ export default function Survey() {
             animate="animate"
             exit="exit"
             transition={{ duration: 0.5, type: "tween", ease: "easeInOut" }}
-            className="p-5"
+            className="px-5 pt-4"
             >
-                <div className="flex items-center justify-between mb-2">
-                    <div className="flex-1">
-                        <button
-                            onClick={() => navigate(`/`)}
-                            className="text-red-700 text-xl font-bold flex items-center gap-1 pr-2 py-1"
-                        >
-                            <i className="ri-arrow-left-line"></i>
-                        </button>
-                    </div>
-                </div>
-                <div className="flex items-start justify-between mb-2 px-2 gap-2">
-                    <div className="flex-1 inline-flex flex-col justify-center items-start gap-2">
-                        <div className="self-stretch inline-flex justify-start items-center gap-1">
-                            <div className="flex-1 justify-start text-red-700 text-lg font-semibold leading-tight">Your Voice Matters</div>
-                        </div>
-                        <div className="self-stretch justify-start text-stone-600 text-sm font-medium leading-tight">Take part in active surveys and vote for your favorites!</div>
-                    </div>
-                    <div className="w-1/3 relative rounded-lg overflow-hidden">
-                    <img
-                        className="w-full h-full object-cover"
-                        src={getImageUrl(apiUrl, 'assets/images/surveys/banner-survey-img.png')}
-                        alt="Banner"
+                {/* Judul sudah ada di AppHeader, jadi blok ini menyisakan
+                    penjelasan singkat dan ilustrasinya saja. */}
+                <div className="flex items-center justify-between gap-3 bg-white rounded-2xl shadow-card p-3">
+                    <p className="flex-1 text-stone-600 text-xs leading-relaxed">
+                        {t('survey.subtitle')}
+                    </p>
+                    <div className="w-24 shrink-0 aspect-[4/3] rounded-xl overflow-hidden bg-stone-100">
+                        <img
+                            className="w-full h-full object-cover"
+                            src={getImageUrl(apiUrl, 'assets/images/surveys/banner-survey-img.png')}
+                            alt=""
+                            aria-hidden="true"
                         />
                     </div>
                 </div>
@@ -249,10 +236,10 @@ export default function Survey() {
             transition={{ duration: 0.6, ease: "easeInOut" }}
             className={`flex-1 w-full bg-red-700 rounded-t-3xl p-5 overflow-auto ${loading ? 'hidden' : ''}`}
             >
-                <div className="flex flex-col justify-start items-start gap-3 w-full">
+                <div className="grid gap-3 w-full rail:grid-cols-2">
                     {mergedData && mergedData.length > 0 ? (
                         mergedData.map((data, index) => {                                
-                            const { daysUntil } = dateTimeHelper(data);  
+                            const { daysUntil, daysUntilLabel } = dateTimeHelper(data);
                             const participated = Array.isArray(data.survey_participant) && data.survey_participant.length > 0;
                                                         
                             return (
@@ -263,18 +250,18 @@ export default function Survey() {
                                     <img
                                         className="w-10 h-12 object-cover"
                                         src={getImageUrl(apiUrl, data.icon)}
-                                        alt="Survey"
+                                        alt=""
                                         />
                                     </div>
                                     <div className="flex-1 py-2 flex justify-start items-center overflow-hidden">
                                         <div className="self-stretch flex flex-col justify-start items-start gap-1">
                                             <div className="min-w-40 justify-start text-stone-700 text-sm font-semibold leading-none capitalize">
-                                                {data.category}: {data.title}
+                                                {t(`survey.category.${data.category}`, { defaultValue: data.category })}: {data.title}
                                             </div>
                                             <div className="self-stretch flex flex-col justify-center items-start">
                                                 <div className="self-stretch inline-flex justify-start items-center gap-4">
                                                     <div className="flex justify-start items-center gap-0.5">
-                                                        <div className="justify-start text-stone-600 text-xs font-normal leading-none"><i className="ri-time-line me-1"></i>Ends in: {daysUntil}</div>
+                                                        <div className="justify-start text-stone-600 text-xs font-normal leading-none"><i className="ri-time-line me-1"></i>{t('survey.endsIn', { time: daysUntilLabel })}</div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -289,7 +276,7 @@ export default function Survey() {
                                             className="px-3 py-2 rounded-lg shadow-md flex justify-center items-center gap-2 overflow-hidden"
                                             style={{ backgroundColor: '#DEBD69' }}
                                         >
-                                            <div className="text-white text-sm font-semibold leading-tight">Join In</div>
+                                            <div className="text-white text-sm font-semibold leading-tight">{t('survey.joinIn')}</div>
                                         </button>
                                         )}
                                 </div>
@@ -298,7 +285,7 @@ export default function Survey() {
                         )
                      : (
                         <div className="w-full justify-center text-center text-white font-medium py-4">
-                            No Survey / Vote available.
+                            {t('survey.none')}
                         </div>
                     )}
                 </div>
@@ -306,6 +293,6 @@ export default function Survey() {
             </>
         }
         </motion.div>
-        </div>
+        </AppShell>
     );
 }

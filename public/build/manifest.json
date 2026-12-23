@@ -1,7 +1,7 @@
 {
-  "_handlebars-B2xcvs5B.js": {
-    "file": "assets/handlebars-B2xcvs5B.js",
-    "name": "handlebars"
+  "_cloneDeep-D-Ve57l3.js": {
+    "file": "assets/cloneDeep-D-Ve57l3.js",
+    "name": "cloneDeep"
   },
   "node_modules/remixicon/fonts/remixicon.eot": {
     "file": "assets/remixicon-BVJ9S1ev.eot",
@@ -28,7 +28,7 @@
     "src": "public/images/bg-auth.jpg"
   },
   "resources/css/app.css": {
-    "file": "assets/app-B_55cALF.css",
+    "file": "assets/app-Nxxf2eDB.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -61,12 +61,12 @@
     "src": "resources/fonts/remixicon.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-DkTrcB3u.js",
+    "file": "assets/app-BUtJAIXX.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_handlebars-B2xcvs5B.js"
+      "_cloneDeep-D-Ve57l3.js"
     ],
     "css": [
       "assets/app-DVNhP-d0.css"
@@ -85,15 +85,15 @@
     "isEntry": true
   },
   "resources/js/users/main.jsx": {
-    "file": "assets/main-QRV9afUJ.js",
+    "file": "assets/main-CxF2BG-I.js",
     "name": "main",
     "src": "resources/js/users/main.jsx",
     "isEntry": true,
     "imports": [
-      "_handlebars-B2xcvs5B.js"
+      "_cloneDeep-D-Ve57l3.js"
     ],
     "css": [
-      "assets/main-CiXS92Zv.css"
+      "assets/main-plMd9-S0.css"
     ],
     "assets": [
       "assets/remixicon-BVJ9S1ev.eot",

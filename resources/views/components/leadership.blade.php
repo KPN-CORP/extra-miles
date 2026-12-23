@@ -5,7 +5,7 @@
             <div class="col-lg">
                 <div class="mb-4">
                     <?php 
-                        $lang = session('locale') ? session('locale') : config('app.locale', config('app.fallback_locale'));
+                        $lang = app()->getLocale();
                     ?>
                     @foreach ($ratings as $rating)
                     <ul>

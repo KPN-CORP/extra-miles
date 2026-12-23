@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/bundle";
-import { FreeMode } from "swiper/modules";
-import BannerLoader from "../Loader/BannerLoader";
+import { useTranslation } from "react-i18next";
 import { getImageUrl } from "../Helper/imagePath";
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from "../context/AuthContext";
-import { useApiUrl } from "../context/ApiContext";
+import { useAuth } from "../Context/AuthContext";
+import { useApiUrl } from "../Context/ApiContext";
 import axios from "axios";
 import { showAlert } from "../Helper/alertHelper";
+import SectionHeader from "../Layout/SectionHeader";
+import EmptyState from "../Layout/EmptyState";
 import NewsSectionLoader from "../Loader/NewsSectionLoader";
 
 export default () => {
@@ -18,16 +16,20 @@ export default () => {
   const apiUrl = useApiUrl();
   const { token } = useAuth();
   const [latestNews, setLatestNews] = useState([]);
-  const [isImageLoaded, setIsImageLoaded] = useState(false); // State to track image load
+  // Keyed per article: one shared boolean made every slide wait on whichever
+  // image happened to decode first.
+  const [loadedImages, setLoadedImages] = useState({});
   const [loading, setLoading] = useState(true);
-  
+  const { t, i18n } = useTranslation();
+
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        const res = await axios.get(`${apiUrl}/api/news`, {
+        // Server sorts by publish_date desc and returns only the 3 we render.
+        const res = await axios.get(`${apiUrl}/api/news?limit=3`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-  
+
         // Preprocess businessUnit
         const newsData = res.data.map((e) => ({
           ...e,
@@ -41,100 +43,94 @@ export default () => {
               })
             : [e.businessUnit],
         }));
-  
-        // Urutkan berdasarkan created_at (terbaru di atas)
-        const sortedNews = [...newsData].sort((a, b) => new Date(b.publish_date) - new Date(a.publish_date));
-  
-        // Ambil 3 berita terbaru
-        const latest = sortedNews.slice(0, 3);
-  
-        setLatestNews(latest);
+
+        setLatestNews(newsData);
       } catch (err) {
         showAlert({
           icon: "warning",
-          title: "Connection Ended",
-          text: "Unable to connect to the server. Please try again later.",
+          title: t('alerts.connectionEnded'),
+          text: t('alerts.connectionEndedText'),
           timer: 2500,
           showConfirmButton: false,
         }).then(() => {
-          console.log(err);          
+          console.log(err);
         });
       } finally {
         setLoading(false);
       }
     };
-  
+
     if (token) fetchNews();
   }, [apiUrl, token]);
+
+  // Settles the skeleton on success *and* failure -- without the error case a
+  // broken image left the loader animating forever over the card.
+  const settleImage = (id) =>
+    setLoadedImages((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
 
   if (loading) {
     return <NewsSectionLoader />;
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      {/* Header Section */}
-      <div className="flex items-center justify-between">
-        <div className="text-red-700 text-sm font-bold">News Update!</div>
-        <div onClick={() => navigate(`/news`)} className="text-stone-600 text-xs font-medium cursor-pointer">Show All <i className="ri-arrow-right-line"></i></div>
-      </div>
+    <section className="flex flex-col gap-3">
+      <SectionHeader
+        title={t('home.newsUpdate')}
+        actionLabel={t('common.showAll')}
+        onAction={() => navigate('/news')}
+      />
 
-      {/* Swiper Container */}
-      <div className="overflow-x-scroll whitespace-nowrap">
-        <Swiper
-          modules={[FreeMode]}
-          spaceBetween={15}
-          slidesPerView={2}
-          followFinger={true}
-          speed={600}
-        >
-          {/* Slides */}
+      {latestNews.length === 0 ? (
+        <EmptyState icon="ri-newspaper-line" description={t('news.empty')} />
+      ) : (
+        // Baris geser dengan snap: kartu berikutnya sedikit terlihat sebagai
+        // petunjuk bahwa daftar masih bisa digeser.
+        <div className="snap-row no-scrollbar -mx-5 -my-1 px-5 py-1">
           {latestNews.map((item) => {
             const newsDate = new Date(item.publish_date);
-            const day = newsDate.toLocaleDateString("id-ID", {
-              weekday: "long",
+            const day = newsDate.toLocaleDateString(i18n.resolvedLanguage === "id" ? "id-ID" : "en-US", {
               day: "2-digit",
-              month: "long",
+              month: "short",
               year: "numeric",
             });
+
             return (
-              <SwiperSlide key={item.encrypted_id}>
-                <div onClick={() => navigate(`/news/${item.encrypted_id}`)} className="w-full sm:w-1/2 md:w-1/3 lg:w-1/4 aspect-[4/3] relative rounded-lg overflow-hidden">
-                  {/* Container for Image + Loader */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    {/* Lazy Loaded Image */}
-                    <img
-                      className={`w-full h-full object-cover transition-opacity duration-300 ${
-                        isImageLoaded ? 'opacity-100' : 'opacity-0'}`}
-                      src={getImageUrl(apiUrl, item.image)}
-                      alt={item.title}
-                      decoding="async"
-                      loading="lazy"
-                      onLoad={() => setIsImageLoaded(true)} // Trigger when image loads
-                    />
+              <button
+                key={item.encrypted_id}
+                type="button"
+                onClick={() => navigate(`/news/${item.encrypted_id}`)}
+                className="tap w-[74%] max-w-[280px] text-left"
+              >
+                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden shadow-card bg-stone-100">
+                  <img
+                    className={`w-full h-full object-cover transition-opacity duration-300 ${
+                      loadedImages[item.encrypted_id] ? 'opacity-100' : 'opacity-0'}`}
+                    src={getImageUrl(apiUrl, item.image)}
+                    alt={item.title}
+                    decoding="async"
+                    loading="lazy"
+                    onLoad={() => settleImage(item.encrypted_id)}
+                    onError={() => settleImage(item.encrypted_id)}
+                  />
 
-                    {/* Preloader (only if image not loaded) */}
-                    {!isImageLoaded && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-orange-50 z-10">
-                        <BannerLoader />
-                      </div>
-                    )}
-                  </div>
+                  {!loadedImages[item.encrypted_id] && (
+                    <div className="absolute inset-0 skeleton" />
+                  )}
 
-                  {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent pointer-events-none"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
-                  {/* Content */}
-                  <div className="p-2 absolute bottom-0 left-0 right-0 text-white pointer-events-none z-10">
-                    <div className="text-[10px] font-medium leading-[10px]">{day}</div>
-                    <div className="text-xs font-semibold leading-3">{item.title}</div>
+                  <div className="absolute inset-x-0 bottom-0 p-3 text-white pointer-events-none">
+                    <span className="inline-block mb-1.5 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                      {day}
+                    </span>
+                    <p className="text-[15px] font-extrabold tracking-[-0.014em] leading-[1.28] clamp-2">{item.title}</p>
                   </div>
                 </div>
-              </SwiperSlide>
+              </button>
             );
           })}
-        </Swiper>
-      </div>
-    </div>
+        </div>
+      )}
+    </section>
   );
 };

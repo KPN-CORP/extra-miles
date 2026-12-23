@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
@@ -6,17 +7,22 @@ import axios from 'axios';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import '../../../css/calendar-custom.css';
-import { useApiUrl } from "../components/context/ApiContext";
+import AppShell from "../components/Layout/AppShell";
+import AppHeader from "../components/Layout/AppHeader";
+import LanguageToggle from "../components/Layout/LanguageToggle";
+import { useApiUrl } from "../components/Context/ApiContext";
 import { BarLoader, PuffLoader, SyncLoader } from "react-spinners";
 import { showAlert } from "../components/Helper/alertHelper";
-import { useAuth } from "../components/context/AuthContext";
+import { useAuth } from "../components/Context/AuthContext";
 import PageLoader from "../components/Loader/PageLoader";
 import { dateTimeHelper } from "../components/Helper/dateTimeHelper";
+import { localeTag } from "../components/Helper/localeHelper";
 import { getImageUrl } from "../components/Helper/imagePath";
 import { useSwipeable } from 'react-swipeable';
 import { AnimatePresence, motion } from "motion/react";
 import CardLoader from "../components/Loader/CardLoader";
 import { useNavigationDirection } from "../components/Context/NavigationProvider";
+import { zoomFrom } from '../components/Helper/zoomTransition';
 
 const pageVariants = {
     initial: { opacity: 0, x: 0 },     // Masuk dari kanan
@@ -31,7 +37,9 @@ export default function Event() {
     const { direction } = useNavigationDirection();
     const [skipExit, setSkipExit] = useState(false);        
 
-    const [initialStyle, setInitialStyle] = useState(null);
+    // Diturunkan saat render, bukan state: tanpa bounds nilainya identitas,
+    // jadi halaman tetap tampil (hanya tanpa animasi zoom dari tile).
+    const initialStyle = zoomFrom(bounds);
     const [events, setEvent] = useState([]);
     const [loading, setLoading] = useState(true);
     const apiUrl = useApiUrl();
@@ -40,7 +48,8 @@ export default function Event() {
     const [activeYear, setActiveYear] = useState(new Date().getFullYear());
     const [selectedCategory, setSelectedCategory] = useState("All");
     const [categories, setCategories] = useState([]);
-    const { token } = useAuth(); 
+    const { token } = useAuth();
+    const { t } = useTranslation();
     const handleSwipeLeft = () => {
         const newMonth = new Date(activeYear, activeMonth + 1, 1);
         setActiveMonth(newMonth.getMonth());
@@ -87,8 +96,8 @@ export default function Event() {
             } catch (err) {
                 showAlert({
                     icon: 'warning',
-                    title: 'Connection Ended',
-                    text: 'Unable to connect to the server. Please try again later.',
+                    title: t('alerts.connectionEnded'),
+                    text: t('alerts.connectionEndedText'),
                     timer: 2500,
                     showConfirmButton: false,
                 }).then(() => {
@@ -103,20 +112,6 @@ export default function Event() {
         if(token) {
             fetchEvent();
         }
-        if (bounds) {
-            const scaleX = bounds.width / window.innerWidth;
-            const scaleY = bounds.height / window.innerHeight;
-            const offsetX = bounds.left + bounds.width / 2 - window.innerWidth / 2;
-            const offsetY = bounds.top + bounds.height / 2 - window.innerHeight / 2;
-      
-            setInitialStyle({
-              scaleX,
-              scaleY,
-              offsetX,
-              offsetY,
-              borderRadius: 16,
-            });
-          }
     }, [apiUrl, token, bounds]);
     
     const handleDateChange = (date) => {
@@ -154,10 +149,13 @@ export default function Event() {
         return matchCategory && matchDate && matchYear;
     });    
 
-    if (!initialStyle) return null; 
   
     return (
-        <div className="w-full h-screen relative bg-gradient-to-br from-stone-50 to-orange-200 overflow-auto min-h-screen p-5">
+        <AppShell nav>
+        <AppHeader
+            title={t('event.upcomingEvents')}
+            trailing={<LanguageToggle />}
+        />
         <motion.div
         initial={direction < 0 ? {} : {
             opacity: 0,
@@ -184,25 +182,15 @@ export default function Event() {
             borderRadius: initialStyle.borderRadius,
           }}
           transition={{ duration: 0.5, type: "tween", ease: "easeInOut" }}
+          className="px-5 pt-4"
         >
-        <div className="flex items-center justify-between mb-2">
-            <div className="flex-1">
-                <button
-                    onClick={() => navigate(`/`)}
-                    className="text-red-700 text-xl font-bold flex items-center gap-1 px-2 py-1"
-                >
-                    <i className="ri-arrow-left-line"></i>
-                </button>
-            </div>
-            <div className="flex-2 text-center text-red-700 text-lg font-bold">Upcoming Events</div>
-            <div className="flex-1" /> {/* Spacer to balance layout */}
-        </div>
         {/* Main Content */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 rail:grid-cols-[320px_minmax(0,1fr)] rail:items-start">
             {/* Left Column: Calendar */}
             <div className="calendar-container">
                 <div {...swipeHandlers}>
                     <Calendar
+                    locale={localeTag()}
                     activeStartDate={new Date(activeYear, activeMonth, 1)}
                     onChange={handleDateChange}
                     value={selectedDate}
@@ -238,6 +226,7 @@ export default function Event() {
             </div>
 
             {/* Right Column: Filters and Event Cards */}
+            <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-2">
             {categories.map((item) => (
                 <button
@@ -249,7 +238,7 @@ export default function Event() {
                     : "bg-transparent outline outline-1 text-sm outline-stone-400 text-gray-600"
                 }`}
                 >
-                {item}
+                {item === "All" ? t('event.allCategories') : item}
                 </button>
             ))}
             </div>
@@ -270,7 +259,7 @@ export default function Event() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     layout
-                    className="space-y-3"
+                    className="grid gap-3"
                     >
                     {filteredEvents.map((event) => {
                         const registeredStatus = event.event_participant?.[0]?.status || null;
@@ -335,7 +324,7 @@ export default function Event() {
                                 <div className="inline-flex flex-col justify-start items-start">
                                 <div className={`px-2 py-0.5 ${statusColors.bg} rounded inline-flex justify-center items-center`}>
                                     <div className={`text-center ${statusColors.text} text-[8px] font-medium`}>
-                                    {isClosed || isOngoing || closedRegistration ? eventStatus : (registeredStatus ?? event.status)}
+                                    {t(`event.status.${isClosed || isOngoing || closedRegistration ? eventStatus : (registeredStatus ?? event.status)}`, { defaultValue: isClosed || isOngoing || closedRegistration ? eventStatus : (registeredStatus ?? event.status) })}
                                     </div>
                                     {(event.status === "Ongoing" && isOngoing) && (
                                     <div className="ms-1">
@@ -358,7 +347,7 @@ export default function Event() {
                             </div>
 
                             {/* Thumbnail */}
-                            <img src={getImageUrl(apiUrl, event.image)} alt="Event Thumbnail" className="object-cover w-20 h-20" />
+                            <img src={getImageUrl(apiUrl, event.image)} alt={event.title} className="object-cover w-20 h-20" />
                             </div>
                         </motion.div>
                         ) : null;
@@ -366,8 +355,9 @@ export default function Event() {
                     </motion.div>
                 )}
             </AnimatePresence>
+            </div>
         </div>
         </motion.div>
-        </div>
+        </AppShell>
     );
 }

@@ -1,84 +1,79 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from "react-router-dom"
-import { useApiUrl } from "../components/context/ApiContext"; // Assuming you have a context for API URL
-import EvoSection from '../components/sections/EvoSection'; // Assuming you have a NewsCard component
-import NewsSection from '../components/sections/NewsSection'; // Assuming you have a NewsCard component
-import MenuSection from '../components/sections/MenuSection'; // Assuming you have a NewsCard component
-import axios from 'axios';
+import { useTranslation } from 'react-i18next';
+
+import AppShell from '../components/Layout/AppShell';
+import HomeHero from '../components/sections/HomeHero';
+import NewsSection from '../components/sections/NewsSection';
+import MenuSection from '../components/sections/MenuSection';
 import ActivitySection from '../components/sections/ActivitySection';
 import QuoteSection from '../components/sections/QuoteSection';
 import AssetSection from '../components/sections/AssetSection';
 import { showAlert } from '../components/Helper/alertHelper';
-import { useAuth } from '../components/context/AuthContext';
+import { useAuth } from '../components/Context/AuthContext';
+import { MyEventsProvider } from '../components/Context/MyEventsContext';
 import PageLoader from '../components/Loader/PageLoader';
-import { getImageUrl } from '../components/Helper/imagePath';
+import { SSO_URL } from '../components/Helper/ssoRedirect';
 
 const Home = () => {
-    const apiUrl = useApiUrl(); // Get the API URL from context
     const [loading, setLoading] = useState(true);
-    const navigate = useNavigate();
-    const { token, user } = useAuth(); 
-    const [loadingBanner, setLoadingBanner] = useState(true);        
+    const { token } = useAuth();
+    const { t } = useTranslation();
 
-    useEffect(() => {        
+    useEffect(() => {
         if (!token) {
             showAlert({
                 icon: 'warning',
-                title: 'Session Ended',
-                text: 'Your session has ended.',
+                title: t('alerts.sessionEnded'),
+                text: t('alerts.sessionEndedText'),
                 timer: 2500,
                 showConfirmButton: false,
             }).then(() => {
                 if (document.referrer) {
-                window.history.back();
+                    window.history.back();
                 } else {
-                window.location.href = 'https://kpncorporation.darwinbox.com/';
+                    window.location.href = SSO_URL;
                 }
             });
             return;
-        } else {
-            setLoading(false);
-        }    
-      }, []);
+        }
 
-      if (loading) {
+        setLoading(false);
+    }, []);
+
+    if (loading) {
         return <PageLoader />;
-      }
-
-    const handleImageLoad = () => {
-        setLoadingBanner(false);
-    };    
+    }
 
     return (
-        <>
-            <div className="w-full h-screen relative bg-gradient-to-br from-stone-50 to-orange-200 overflow-auto min-h-screen p-5">
-                <div className="fixed bottom-0 right-0 w-44 h-40 overflow-hidden">
-                    <img
-                    className="w-full h-full object-cover"
-                    src={getImageUrl(apiUrl, 'assets/images/Element Extra Mile 1.png')}
-                    alt="attribute"
-                    loading="eager" 
-                    />
-                </div>
-                <img className={`w-full h-36 left-0 top-0 absolute`} src={getImageUrl(apiUrl, 'assets/images/img-banner.png')} />
-                <div className="w-full px-5 py-4 left-0 top-[150px] absolute rounded-tl-[30px] rounded-tr-[30px] flex flex-col gap-6 overflow-hidden">
-                    <div className="flex flex-col gap-2">
-                    {/* Employee Section */}
-                        <div className="flex items-center justify-between">
-                            {user?.fullname && (
-                                <div className="text-red-700 text-xs font-bold">Welcome back, {user?.fullname}!</div>
-                            )}
-                        </div>
-                    </div>
-                    {user?.hasEvoPermission && <EvoSection />}
+        <AppShell nav watermark>
+            {/* Sapaan + identitas karyawan, menyatu dengan tepi atas layar.
+                Tanpa sudut membulat dan tanpa bayangan: potongan diagonal pita
+                sapaan yang jadi pemisahnya, dan bayangan sepanjang garis miring
+                justru terbaca seperti salah render. */}
+            <HomeHero />
+
+            {/* pt-6 = gap-6: jarak di atas seksi pertama sama dengan jarak
+                antar-seksi, jadi ritmenya satu ukuran dari atas ke bawah. */}
+            <MyEventsProvider>
+                <div className="px-5 pt-6 flex flex-col gap-6">
+                    {/* Undangan yang belum dijawab naik ke paling atas: itu
+                        satu-satunya seksi beranda yang menunggu tindakan
+                        karyawan, dan tenggatnya lewat kalau tidak terlihat.
+                        Kalau kosong seksinya hilang sama sekali (hideWhenEmpty)
+                        sehingga berita kembali jadi yang pertama. */}
+                    <ActivitySection limit={2} only="pending" hideWhenEmpty />
+
+                    {/* Berita di depan sisanya: isinya yang paling sering
+                        berubah. Quick Access sudah dihafal karyawan, jadi boleh
+                        di bawahnya. */}
                     <NewsSection />
                     <MenuSection />
-                    <ActivitySection />
+                    <ActivitySection limit={2} only="registered" />
                     <QuoteSection />
                     <AssetSection />
                 </div>
-            </div>
-        </>
+            </MyEventsProvider>
+        </AppShell>
     );
 };
 

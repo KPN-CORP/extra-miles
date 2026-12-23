@@ -1,18 +1,23 @@
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
+import LanguageToggle from "../components/Layout/LanguageToggle";
+import AppHeader from "../components/Layout/AppHeader";
+import AppShell from "../components/Layout/AppShell";
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useApiUrl } from "../components/context/ApiContext";
+import { useApiUrl } from "../components/Context/ApiContext";
 import { showAlert } from "../components/Helper/alertHelper";
-import { useAuth } from "../components/context/AuthContext";
+import { useAuth } from "../components/Context/AuthContext";
 import YouTubePlayer from "../components/Helper/youtubeHelper";
 import { getImageUrl } from "../components/Helper/imagePath";
 import VotingForm from '../components/Forms/VotingForm';
 import BannerLoader from "../components/Loader/BannerLoader";
 import { motion } from "motion/react";
 import SurveyLoader from "../components/Loader/SurveyLoader";
-import CountdownTimer from "../components/Helper/countdownTImer";
+import CountdownTimer from "../components/Helper/CountdownTimer";
 import parse from "html-react-parser";
+import { SSO_URL } from '../components/Helper/ssoRedirect';
 
 const pageVariants = {
     // initial: { opacity: 0, x: 0 },     // Masuk dari kanan
@@ -38,6 +43,7 @@ export default function VoteList() {
     const [participated, setParticipated] = useState(participate);
     
     const [eventEnded, setEventEnded] = useState(false);
+    const { t } = useTranslation();
 
     useEffect(() => {
         const fetchEvent = async () => {
@@ -51,15 +57,15 @@ export default function VoteList() {
             } catch (err) {
                 showAlert({
                     icon: 'warning',
-                    title: 'Connection Ended',
-                    text: 'Unable to connect to the server. Please try again later.',
+                    title: t('alerts.connectionEnded'),
+                    text: t('alerts.connectionEndedText'),
                     timer: 2500,
                     showConfirmButton: false,
                 }).then(() => {
                     if (document.referrer) {
                     window.history.back();
                     } else {
-                    window.location.href = 'https://kpncorporation.darwinbox.com/';
+                    window.location.href = SSO_URL;
                     }
 
                 });
@@ -77,7 +83,7 @@ export default function VoteList() {
 
     if (loading) {
         return (
-            <div className="w-full h-screen relative bg-red-700 overflow-auto min-h-screen">
+            <div className="w-full relative app-surface bg-brand-700 overflow-auto">
                 <SurveyLoader />
             </div>
         );
@@ -89,44 +95,40 @@ export default function VoteList() {
   
     return (
         
-        <div className="w-full h-screen relative bg-red-700 overflow-auto min-h-screen p-5">
+        <AppShell surface="brand">
+            <AppHeader
+                title={t('vote.letsVote')}
+                variant="solid"
+                backTo="/survey"
+                trailing={<LanguageToggle variant="onRed" />}
+            />
             <motion.div
+                className="px-5 pt-4"
                 variants={pageVariants}
                 initial="initial"
                 animate="animate"
                 exit="exit"
                 transition={{ duration: 0.3, ease: "easeInOut" }}
             >
-            {/* Header Section */}
-                <div className="flex items-center justify-between mb-3">
-                    <div className="flex-1">
-                        <button
-                            onClick={() => window.history.back()}
-                            className="text-white text-xl font-bold flex items-center gap-1 pr-2 py-1"
-                        >
-                            <i className="ri-arrow-left-line"></i>
-                        </button>
-                    </div>
-                    <div className="flex-2 text-center text-white text-lg font-bold">Let's Vote</div>
-                    <div className="flex-1" /> {/* Spacer to balance layout */}
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 gap-6 rail:grid-cols-[320px_minmax(0,1fr)] rail:items-start">
                     {data.banner && (
-                        <>
+                        <div className="w-full">
                             {loadingBanner && <BannerLoader className='w-full object-fill rounded-3xl' />}
                             <img
                             src={getImageUrl(apiUrl, data.banner)}
-                            alt="Banner"
+                            alt={data.title}
                             onLoad={handleImageLoad}
                             onError={handleImageLoad}
                             className={`w-full object-fill rounded-3xl border-2 border-white transition-opacity duration-500 ${
                                 loadingBanner ? 'opacity-0' : 'opacity-100'
                             }`}
                             />
-                        </>
+                        </div>
                     )}
+
+                    <div className="flex flex-col gap-6">
                     <div className="flex-col flex w-full text-center justify-center text-white text-2xl font-bold gap-1">
-                        <span className="text-white text-base font-medium">🗳️ Voting Ends In...</span>
+                        <span className="text-white text-base font-medium">{t('vote.endsIn')}</span>
                         <CountdownTimer
                             endDateTime={`${data.end_date} ${data.time_end}`}
                             onEnd={() => setEventEnded(true)}
@@ -134,11 +136,11 @@ export default function VoteList() {
                     </div>
                     {participated ? (
                     <p className="text-white text-base font-normal">
-                        Thanks for voting, you voted, we noted <span className="font-semibold">{data.title}</span> gonna be lit! 🔥
+                        <Trans i18nKey="vote.thanksVoting" values={{ title: data.title }} components={[<span className="font-semibold" key="t" />]} />
                     </p>
                     ) : eventEnded ? (
                     <div className="text-white text-base font-semibold">
-                        Voting has ended. Thank you for your interest! 🛑
+                        {t('vote.ended')}
                     </div>
                     ) : (
                     <div className="w-full text-justify justify-start">
@@ -150,7 +152,7 @@ export default function VoteList() {
                         <>
                             <div className="mb-2">
                             <p className="text-white font-medium text-sm">
-                                📹Before you vote, make sure to watch this video:
+                                {t('vote.watchVideo')}
                             </p>
                             </div>
                             <YouTubePlayer videoId={data.content_link} />
@@ -165,7 +167,7 @@ export default function VoteList() {
                                 rel="noopener noreferrer"
                                 className="text-white underline font-medium text-sm"
                             >
-                                📎 Click here for more information
+                                {t('vote.moreInfo')}
                             </a>
                             </div>
                         </>
@@ -183,14 +185,15 @@ export default function VoteList() {
                                 className="w-full px-5 py-2.5 rounded-lg shadow-md text-sm font-semibold text-red-700"
                                 style={{ backgroundColor: '#DEBD69' }}
                                 >
-                                Go Back
+                                {t('common.goBack')}
                                 </button>
                             </div> 
                         )
                         }
                     </div>
+                    </div>
                 </div>
             </motion.div>
-        </div>
+        </AppShell>
     );
 }
