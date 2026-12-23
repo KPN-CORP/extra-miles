@@ -27,10 +27,13 @@ import { ACTIVITIES_KEY, prefetchWellness } from "../Helper/wellnessCache";
 // entri pertama. Catatan: `evo` bergantung hasEvoPermission, jadi bagi karyawan
 // yang tidak punya izin itu grid tinggal 5 tile dan sisanya bergeser naik --
 // tidak ada cara mempertahankan susunan 3+3 dengan lima item.
+//
+// Sementara ini `evo` disembunyikan untuk semua orang lewat `hidden: true`;
+// hapus flag itu untuk menampilkannya lagi. Rute /evo sendiri tetap aktif.
 const TILES = [
   // Baris 1
   { key: "event", labelKey: "menu.upcomingEvents", icon: "ri-calendar-event-fill", path: "/event" },
-  { key: "evo", labelKey: "menu.evoProgram", icon: "ri-rocket-2-fill", path: "/evo", requiresEvo: true },
+  { key: "evo", labelKey: "menu.evoProgram", icon: "ri-rocket-2-fill", path: "/evo", requiresEvo: true, hidden: true },
   { key: "wellness", labelKey: "menu.wellness", icon: "ri-heart-pulse-fill", path: "/wellness", prefetch: ACTIVITIES_KEY },
   // Baris 2
   { key: "live", labelKey: "menu.liveNow", icon: "ri-live-fill" },
@@ -49,7 +52,7 @@ export default () => {
   const { t } = useTranslation();
 
   const isLive = Boolean(data.content_link);
-  const tiles = TILES.filter((tile) => !tile.requiresEvo || user?.hasEvoPermission);
+  const tiles = TILES.filter((tile) => !tile.hidden && (!tile.requiresEvo || user?.hasEvoPermission));
 
   // AnimatePresence runs mode="wait", so the target page only mounts once this
   // one has finished animating out. Warming the wellness endpoints here lets the
